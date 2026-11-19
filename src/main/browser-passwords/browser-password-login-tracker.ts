@@ -1,7 +1,7 @@
 import type {
   BrowserPasswordFormSummary,
   BrowserPasswordGuestCapture
-} from '../../shared/browser-passwords-types'
+} from '../../shared/browser/passwords/browser-passwords-types'
 import { registrableDomainOf } from './browser-password-origin'
 
 /** A login the tracker decided succeeded: offer to save it. */
@@ -126,6 +126,11 @@ export class BrowserPasswordLoginTracker {
     if (this.attempt?.stage === 'navigating') {
       this.awaitSettle()
     }
+  }
+
+  /** Page forms matter only while a login that navigated here waits to settle. */
+  wantsPageForms(): boolean {
+    return this.attempt?.stage === 'loaded'
   }
 
   pageForms(forms: BrowserPasswordFormSummary[]): void {
