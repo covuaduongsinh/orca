@@ -1,93 +1,145 @@
-# Hướng dẫn quy trình khởi tạo dự án NocoBase 3 trên WSL & tích hợp Orca
+# Hướng dẫn Chuẩn: Khởi tạo NocoBase 3 trên WSL 2, Tích hợp Orca & Đồng bộ GitHub
 
-Tài liệu đúc kết toàn bộ quy trình chuẩn hóa từ trải nghiệm thực tế khi khởi tạo và thiết lập dự án NocoBase 3 trên môi trường WSL 2 (Ubuntu) tích hợp với Orca và GitHub.
+> **Mục tiêu**: Xây dựng quy trình chuẩn hóa từng bước (Step-by-Step) từ việc khởi tạo dự án NocoBase 3 trong môi trường Linux WSL 2, đưa vào Orca IDE, thiết lập Git/GitHub và vận hành dev server. Tài liệu kèm hình ảnh chụp thực tế từ các tình huống giao diện dễ gây nhầm lẫn.
 
 ---
 
-## I. Khởi tạo dự án trong WSL 2 (Ubuntu)
+## Giai đoạn 1: Khởi tạo ứng dụng NocoBase 3 trong WSL 2 (Ubuntu)
 
-Chạy trong Terminal Linux:
+### 1.1. Chạy lệnh tạo ứng dụng
+
+Mở terminal WSL 2 (Ubuntu), di chuyển vào thư mục code và tạo dự án:
 
 ```bash
 cd ~/code
+pnpm create @nocobase/app nococoach
+```
 
-# 1. Tạo app NocoBase mới
-pnpm create @nocobase/app <project-name>
+Hệ thống sẽ tải các dependencies ban đầu và hiển thị danh sách các bước tiếp theo:
 
-# 2. Di chuyển vào thư mục dự án
-cd <project-name>
+![NocoBase create app thành công](./images/nocobase-wsl/01_create_app.png)
 
-# 3. Khởi tạo cấu hình SQLite ban đầu
+### 1.2. Cấu hình cơ sở dữ liệu SQLite & khởi động lần đầu
+
+Di chuyển vào thư mục vừa tạo và khởi tạo cấu hình:
+
+```bash
+cd nococoach
 pnpm nocobase config init --dialect sqlite
 pnpm nocobase config check
+pnpm dev
+```
 
-# 4. Khởi tạo Git repository và chuyển tên nhánh thành main
+Sau khi hoàn tất khởi tạo các plugin cốt lõi, terminal sẽ báo `App dev server ready`:
+
+![NocoBase dev server ready](./images/nocobase-wsl/02_dev_server_ready.png)
+
+Mở trình duyệt truy cập: `http://127.0.0.1:13000/main/` để kiểm tra giao diện NocoBase 3:
+
+![Giao diện NocoBase 3 trên trình duyệt](./images/nocobase-wsl/03_nocobase_ui.png)
+
+---
+
+## Giai đoạn 2: Tích hợp dự án vào Orca IDE
+
+### 2.1. ⚠️ Lưu ý bẫy giao diện (Footguns)
+
+Trên giao diện Orca, tại thanh bên trái ở hàng chữ **Projects** có 2 nút icon cạnh nhau rất dễ gây nhầm lẫn:
+
+1. **Icon dấu cộng `+` (ngoài cùng bên phải)**: Là nút **New workspace / Create worktree** (Tạo nhánh/worktree mới cho project đang chọn). Nếu bấm vào đây sẽ hiện bảng _Create worktree_:
+
+   ![Bẫy giao diện: Bấm nhầm nút Create Worktree](./images/nocobase-wsl/04_ui_footgun_worktree.png)
+
+   > [!WARNING]
+   > Không dùng bảng này để thêm dự án mới. Đặc biệt không nhập đường dẫn Windows `\\wsl.localhost\...` vào host WSL vì sẽ bị lỗi _"Project path must be an absolute path"_.
+
+2. **Icon thư mục có dấu cộng nhỏ (`FolderPlus`)**: Nằm **ngay bên trái** dấu cộng `+` (ở giữa icon cái chuông và icon `+`). **ĐÂY MỚI LÀ NÚT ĐÚNG ĐỂ THÊM DỰ ÁN**. _(Hoặc dùng phím tắt `Ctrl + O`)_.
+
+---
+
+### 2.2. Các bước mở dự án chuẩn:
+
+**Bước 1:** Bấm vào icon **Thư mục có dấu cộng nhỏ (`FolderPlus`)**.
+
+**Bước 2:** Khi modal **Add a project** hiện ra, Orca sẽ nhận diện máy chủ Ubuntu và hiện khung gợi ý _"Add on the Ubuntu host (recommended)"_. Bấm vào nút màu trắng **`Add on host`**:
+
+![Bấm nút Add on host](./images/nocobase-wsl/05_add_on_host.png)
+
+**Bước 3:** Tại bảng **Open host project**, nhập đường dẫn tuyệt đối Linux:
+
+```text
+/home/duongsinh/code/nococoach
+```
+
+Sau đó bấm nút **`Add Git Project`** (hoặc _Open as Folder_):
+
+![Nhập đường dẫn Linux và chọn Add Git Project](./images/nocobase-wsl/06_open_host_project.png)
+
+**Kết quả:** Dự án xuất hiện ngay trên danh sách Projects của Orca với biểu tượng chim cánh cụt Linux, kèm cây thư mục mã nguồn đầy đủ ở cột bên phải và Terminal Linux ở giữa:
+
+![Dự án NocoCoach tích hợp hoàn chỉnh trên Orca](./images/nocobase-wsl/07_project_in_orca.png)
+
+---
+
+## Giai đoạn 3: Khởi tạo Git & Đưa lên GitHub
+
+### 3.1. Khởi tạo Git và chuẩn hóa nhánh `main`
+
+Tại cửa sổ terminal của dự án trong Orca, chạy 2 lệnh sau:
+
+```bash
 git init
 git branch -M main
 ```
 
----
+![Chạy git init thành công trong terminal Orca](./images/nocobase-wsl/08_git_init.png)
 
-## II. Thêm dự án vào Orca (Quy trình chuẩn & Các bẫy cần tránh)
+### 3.2. Đưa lên GitHub bằng GitHub Desktop
 
-### 1. Bẫy giao diện (Footguns)
-
-- **Không bấm nút `+` đơn thuần** ở hàng `Projects` trên thanh sidebar (đây là nút _Create workspace / worktree_, sẽ mở modal tạo worktree cho dự án hiện tại).
-- **Không nhập đường dẫn Windows UNC** (`\\wsl.localhost\...`) khi chọn host là `Ubuntu (WSL)`. Môi trường Linux chỉ nhận đường dẫn tuyệt đối dạng POSIX: `/home/duongsinh/code/<project-name>`.
-
-### 2. Các bước thực hiện chuẩn:
-
-1. Tại thanh bên trái ở hàng **Projects**, bấm vào icon **Thư mục có dấu cộng nhỏ (`FolderPlus`)** nằm giữa icon chuông thông báo và icon `+`. (Hoặc nhấn phím tắt `Ctrl + O`).
-2. Khi modal **"Add a project"** hiện ra:
-   - Nhấp vào nút **`Add on host`** (nút trắng nổi bật trong khung khuyến nghị _Add on the Ubuntu host_).
-3. Tại ô **Host path**, kiểm tra hoặc điền đúng đường dẫn Linux:
+1. Mở ứng dụng **GitHub Desktop** trên Windows.
+2. Nhấn `Ctrl + O` (Menu `File` -> `Add Local Repository...`).
+3. Dán đường dẫn Windows truy cập vào WSL:
    ```text
-   /home/duongsinh/code/<project-name>
+   \\wsl.localhost\Ubuntu\home\duongsinh\code\nococoach
    ```
-4. Bấm **`Add Git Project`**.
+4. Bấm **Add repository**.
+5. Nhập nội dung commit ở ô Summary (ví dụ: `feat: initial nocobase app`) rồi bấm **Commit to main**.
+6. Bấm nút **Publish repository** trên thanh công cụ -> Chọn chế độ Private -> Hoàn tất.
 
-Dự án sẽ xuất hiện ngay lập tức trong danh sách Projects của Orca với biểu tượng Linux.
+Khi GitHub Desktop hiện thông báo **"No local changes"** và **"Fetch origin · Last fetched 1 minute ago"** nghĩa là toàn bộ mã nguồn đã được bảo vệ an toàn trên GitHub:
+
+![GitHub Desktop đồng bộ thành công](./images/nocobase-wsl/09_github_desktop_synced.png)
 
 ---
 
-## III. Đưa dự án lên GitHub
+## Giai đoạn 4: Vận hành & Phát triển Tính năng
 
-### Cách 1: Sử dụng GitHub Desktop trên Windows
+### 4.1. Khởi động Dev Server
 
-1. Mở GitHub Desktop -> Nhấn `Ctrl + O` (Menu `File` -> `Add Local Repository...`).
-2. Dán đường dẫn truy cập từ Windows vào WSL:
-   ```text
-   \\wsl.localhost\Ubuntu\home\duongsinh\code\<project-name>
-   ```
-3. Bấm **Add repository**.
-4. Ở góc dưới bên trái, nhập Summary: `feat: initial nocobase app` -> Bấm **Commit to main**.
-5. Bấm nút **Publish repository** trên thanh công cụ -> Chọn Private -> Xác nhận đẩy lên GitHub.
-
-### Cách 2: Sử dụng GitHub CLI (`gh`) trong terminal WSL
+Tại terminal của dự án trong Orca:
 
 ```bash
-gh repo create <project-name> --private --source=. --remote=origin --push
-```
-
----
-
-## IV. Vận hành & Quản lý Dev Server
-
-```bash
-# Khởi động máy chủ dev
 pnpm dev
 ```
 
-- Truy cập trình duyệt: `http://127.0.0.1:13000/main/`
+> [!NOTE]
+> **Xử lý xung đột cổng khi server đã chạy trước đó:**
+> Nếu gặp thông báo:
+> `A development server for this application is already running (pid 36542)...`
+> Nghĩa là server đang chạy ở tab terminal khác. Chỉ cần gõ lệnh tắt tiến trình cũ rồi khởi động lại:
+>
+> ```bash
+> pkill -f nocobase
+> # hoặc: kill -9 36542
+> pnpm dev
+> ```
 
-### Xử lý lỗi thường gặp:
+### 4.2. Ra lệnh cho AI Agent phát triển tính năng
 
-- **Lỗi `A development server for this application is already running`**:
-  Nghĩa là server NocoBase đang chạy ngầm hoặc chạy ở một tab terminal khác.
-  - Tắt server cũ:
-    ```bash
-    pkill -f nocobase
-    # hoặc kill theo mã PID:
-    kill -9 <PID>
-    ```
-  - Chạy lại: `pnpm dev`.
+Trong workspace của dự án trên Orca:
+
+1. Nhấn **`Ctrl + L`** để mở cửa sổ chat với AI Agent.
+2. NocoBase 3 đi kèm file `AGENTS.md` chuẩn, giúp Agent tự động hiểu cấu trúc database, plugin và UI.
+3. Người dùng chỉ cần mô tả tính năng bằng ngôn ngữ tự nhiên:
+   - _"Tạo bảng quản lý giải đấu cờ vua gồm tên giải, ngày thi đấu, số ván và danh sách kỳ thủ."_
+   - _"Thiết lập trang Dashboard hiển thị biểu đồ học phí và tỷ lệ thắng của học viên."_
