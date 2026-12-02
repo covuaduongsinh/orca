@@ -1,8 +1,10 @@
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
+import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
-export const getNotificationsPaneSearchEntries = createLocalizedCatalog(() => [
+const getNotificationsCatalog = createLocalizedCatalog(() => [
   {
     title: translate(
       'auto.components.settings.notifications.search.25f58f061f',
@@ -127,38 +129,6 @@ export const getNotificationsPaneSearchEntries = createLocalizedCatalog(() => [
   },
   {
     title: translate(
-      'auto.components.settings.notifications.search.5d9a2c7e41',
-      'Permission Needed'
-    ),
-    description: translate(
-      'auto.components.settings.notifications.search.9c1b3a8f60',
-      'Notify when a coding agent pauses to ask for approval on a tool call.'
-    ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.ca8faa40d7',
-        'notifications'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.7fa07e9600',
-        'agent'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.e2f7d4b915',
-        'permission'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.a2ab73b325',
-        'attention'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.d0c6a9e372',
-        'approval'
-      )
-    ]
-  },
-  {
-    title: translate(
       'auto.components.settings.notifications.search.8eeee85a4f',
       'Suppress while focused'
     ),
@@ -246,6 +216,28 @@ export const getNotificationsPaneSearchEntries = createLocalizedCatalog(() => [
     ]
   },
   {
+    title: translate('settings.notifications.perfNotices.disk.label', 'Disk almost full'),
+    description: translate(
+      'settings.notifications.perfNotices.disk.description',
+      'Suggest cleaning up workspaces when your disk is almost full.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('settings.notifications.perfNotices.search.disk', 'disk'),
+      ...translateSearchKeyword('settings.notifications.perfNotices.search.warning', 'warning')
+    ]
+  },
+  {
+    title: translate('settings.notifications.perfNotices.hiddenTabs.label', 'Hidden browser tabs'),
+    description: translate(
+      'settings.notifications.perfNotices.hiddenTabs.description',
+      'Suggest Memory Saver when many hidden browser tabs stay loaded.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('settings.notifications.perfNotices.search.tabs', 'tabs'),
+      ...translateSearchKeyword('settings.notifications.perfNotices.search.memory', 'memory')
+    ]
+  },
+  {
     title: translate(
       'auto.components.settings.notifications.search.55ecae5b7e',
       'Send test notification'
@@ -263,3 +255,25 @@ export const getNotificationsPaneSearchEntries = createLocalizedCatalog(() => [
     ]
   }
 ])
+
+const getDockBadgeCatalog = createLocalizedCatalog(() => [
+  {
+    title: translate('settings.notifications.dockUnreadBadge.label', 'Unread count on Dock icon'),
+    description: translate(
+      'settings.notifications.dockUnreadBadge.description',
+      'Show how many workspaces have unread activity on the Dock icon. Off by default.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.dock', 'dock'),
+      ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.badge', 'badge'),
+      ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.unread', 'unread')
+    ]
+  }
+])
+
+export function getNotificationsPaneSearchEntries(): ReturnType<typeof getNotificationsCatalog> {
+  // Only the macOS desktop app shows the Dock row.
+  return getRendererAppPlatform() === 'darwin' && !isWebClientLocation()
+    ? [...getNotificationsCatalog(), ...getDockBadgeCatalog()]
+    : getNotificationsCatalog()
+}
